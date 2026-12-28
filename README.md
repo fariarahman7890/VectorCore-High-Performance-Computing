@@ -28,3 +28,18 @@ For N rows of width D and P workers, storage is about 4ND bytes plus vector capa
 [Raw CSV](results.csv) · GCC 14.2 -O3 on a shared Linux runner · seed 42 · 50,000 × 128 Gaussian values · k=10. After five warmups, 50 identical queries per configuration gave median latencies of 2.73, 1.75 and 1.26 ms for one, two and four workers. Percentiles use nearest ranks. The ID checksum includes warmups. Unit tests independently check an analytical ranking, ties, empty indexes and invalid vectors.
 
 This AI-assisted portfolio experiment uses exhaustive scanning and in-memory data. Hardware, compiler and thread scheduling affect timing. The benchmark excludes ingestion.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  V[Vectors] --> U[Normalize once]
+  U --> I[Contiguous storage]
+  I --> A[Shard 1 heap]
+  I --> B[Shard 2 heap]
+  Q[Unit query] --> A
+  Q --> B
+  A --> M[Merge by score and ID]
+  B --> M
+  M --> K[Top k]
+```
